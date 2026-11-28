@@ -33,6 +33,7 @@ sed -i 's/context=u:object_r:firmware_file:s0/context=u:object_r:firmware_mnt_fi
 sed -i 's#^firmware_directories /vendor/firmware_mnt$#&/#' device/virt/virt-common/configs/init/ueventd.virt.rc
 sed -i '$a allow kernel firmware_mnt_file:system firmware_load;' device/virt/virt-common/sepolicy/vendor/kernel.te
 sed -i '/^ro\.boot\.wifi_mac_prefix=/d' device/virt/virt-common/configs/properties/vendor.prop
+sed -i -E 's/^(\s*BOARD_(SYSTEM|SYSTEM_EXT|PRODUCT)IMAGE_EXTFS_INODE_COUNT := ).*/\1-1/' device/virt/virt-common/BoardConfigVirtCommon.mk
 for p in ../../patches/*.patch; do patch -p1 < "$p"; done
 
 breakfast virtio_x86_64 userdebug

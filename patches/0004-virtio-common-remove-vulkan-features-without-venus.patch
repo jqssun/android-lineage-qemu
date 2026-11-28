@@ -1,0 +1,93 @@
+--- a/device/virt/virtio-common/configs/init/init.virtio.rc
++++ b/device/virt/virtio-common/configs/init/init.virtio.rc
+@@ -50,2 +50,2 @@
+-on early-boot && property:ro.vendor.graphics.gpu=virtio_gpu
++on late-fs && property:ro.vendor.graphics.gpu=virtio_gpu
+     exec u:r:vendor_virtgpu_detect:s0 system graphics -- /vendor/bin/virtgpu_detect
+@@ -57,3 +57,8 @@
+ on property:ro.vendor.graphics.gpu=virtio_gpu && property:ro.vendor.graphics=mesa
+     setprop ro.hardware.vulkan virtio
+-    setprop ro.opengles.version 196610
++    setprop ro.opengles.version 196608
++on property:ro.vendor.graphics.gpu=virtio_gpu && property:ro.vendor.graphics=mesa && property:ro.vendor.graphics.venus=0
++    mount none /vendor/etc/permissions_empty.xml /vendor/etc/permissions/android.hardware.vulkan.compute-0.prebuilt.xml bind
++    mount none /vendor/etc/permissions_empty.xml /vendor/etc/permissions/android.hardware.vulkan.level-1.prebuilt.xml bind
++    mount none /vendor/etc/permissions_empty.xml /vendor/etc/permissions/android.hardware.vulkan.version-1_3.prebuilt.xml bind
++    mount none /vendor/etc/permissions_empty.xml /vendor/etc/permissions/android.software.vulkan.deqp.level-latest.prebuilt.xml bind
+--- /dev/null
++++ b/device/virt/virtio-common/configs/permissions/permissions_empty.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<permissions />
+--- a/device/virt/virtio-common/device-common.mk
++++ b/device/virt/virtio-common/device-common.mk
+@@ -27,1 +27,2 @@
+-    $(COMMON_PATH)/configs/init/init.virtio.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.virtio.rc
++    $(COMMON_PATH)/configs/init/init.virtio.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.virtio.rc \
++    $(COMMON_PATH)/configs/permissions/permissions_empty.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions_empty.xml
+--- /dev/null
++++ b/device/virt/virtio-common/sepolicy/vendor/init.te
+@@ -0,0 +1,1 @@
++allow init vendor_configs_file:file mounton;
+--- a/device/virt/virtio-common/services/virtgpu_detect/virtgpu_detect.c
++++ b/device/virt/virtio-common/services/virtgpu_detect/virtgpu_detect.c
+@@ -3,6 +3,7 @@
+ #include <cutils/log.h>
+ #include <cutils/properties.h>
+ #include <fcntl.h>
++#include <stdbool.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <virtgpu_drm.h>
+@@ -11,1 +12,43 @@
++#ifndef VIRTGPU_PARAM_3D_FEATURES
+ #define VIRTGPU_PARAM_3D_FEATURES 1
++#endif
++#ifndef VIRTGPU_PARAM_CAPSET_QUERY_FIX
++#define VIRTGPU_PARAM_CAPSET_QUERY_FIX 2
++#endif
++#ifndef VIRTGPU_PARAM_RESOURCE_BLOB
++#define VIRTGPU_PARAM_RESOURCE_BLOB 3
++#endif
++#ifndef VIRTGPU_PARAM_HOST_VISIBLE
++#define VIRTGPU_PARAM_HOST_VISIBLE 4
++#endif
++#ifndef VIRTGPU_PARAM_CONTEXT_INIT
++#define VIRTGPU_PARAM_CONTEXT_INIT 6
++#endif
++#ifndef VIRTGPU_PARAM_SUPPORTED_CAPSET_IDs
++#define VIRTGPU_PARAM_SUPPORTED_CAPSET_IDs 7
++#endif
++#ifndef VIRTGPU_PARAM_GUEST_VRAM
++#define VIRTGPU_PARAM_GUEST_VRAM 9
++#endif
++#ifndef VIRTGPU_DRM_CAPSET_VENUS
++#define VIRTGPU_DRM_CAPSET_VENUS 4
++#endif
++static uint32_t virtgpu_ioctl_getparam(int fd, uint64_t param) {
++    uint32_t val = 0;
++    struct drm_virtgpu_getparam args = {
++            .param = param,
++            .value = (uint64_t)(uintptr_t)&val,
++    };
++    if (drmIoctl(fd, DRM_IOCTL_VIRTGPU_GETPARAM, &args)) return 0;
++    return val;
++}
++static bool has_venus(int fd) {
++    uint32_t supported_capset_ids = virtgpu_ioctl_getparam(fd, VIRTGPU_PARAM_SUPPORTED_CAPSET_IDs);
++    ALOGI("Supported capset IDs: %#x", supported_capset_ids);
++    return (supported_capset_ids & (1u << VIRTGPU_DRM_CAPSET_VENUS)) &&
++           virtgpu_ioctl_getparam(fd, VIRTGPU_PARAM_CAPSET_QUERY_FIX) &&
++           virtgpu_ioctl_getparam(fd, VIRTGPU_PARAM_RESOURCE_BLOB) &&
++           virtgpu_ioctl_getparam(fd, VIRTGPU_PARAM_CONTEXT_INIT) &&
++           (virtgpu_ioctl_getparam(fd, VIRTGPU_PARAM_HOST_VISIBLE) ||
++            virtgpu_ioctl_getparam(fd, VIRTGPU_PARAM_GUEST_VRAM));
++}
+@@ -27,6 +70,7 @@
+     ret = drmIoctl(fd, DRM_IOCTL_VIRTGPU_GETPARAM, &get_param);
+     if (!ret) {
+         property_set("ro.vendor.graphics", value ? "mesa" : "swiftshader");
++        property_set("ro.vendor.graphics.venus", has_venus(fd) ? "1" : "0");
+     } else {
+         ALOGE("drmIoctl VIRTGPU_PARAM_3D_FEATURES failed");
+     }

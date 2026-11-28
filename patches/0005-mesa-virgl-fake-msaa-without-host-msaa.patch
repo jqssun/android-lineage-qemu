@@ -1,0 +1,64 @@
+--- a/external/mesa/src/gallium/drivers/virgl/virgl_context.c
++++ b/external/mesa/src/gallium/drivers/virgl/virgl_context.c
+@@ -1644,1 +1644,5 @@
+    struct virgl_screen *vs = virgl_screen(vctx->base.screen);
++   if (vs->fake_msaa) {
++      out_value[0] = out_value[1] = 0.5f;
++      return;
++   }
+--- a/external/mesa/src/gallium/drivers/virgl/virgl_resource.c
++++ b/external/mesa/src/gallium/drivers/virgl/virgl_resource.c
+@@ -62,1 +62,6 @@
+ };
++static unsigned
++virgl_host_nr_samples(const struct virgl_screen *vs, unsigned nr_samples)
++{
++   return vs->fake_msaa && nr_samples > 1 ? 0 : nr_samples;
++}
+@@ -466,3 +471,3 @@
+                                      templ->last_level,
+-                                     templ->nr_samples,
++                                     virgl_host_nr_samples(vs, templ->nr_samples),
+                                      vflags,
+@@ -773,3 +778,3 @@
+                                           templ->last_level,
+-                                          templ->nr_samples,
++                                          virgl_host_nr_samples(vs, templ->nr_samples),
+                                           vflags,
+--- a/external/mesa/src/gallium/drivers/virgl/virgl_screen.c
++++ b/external/mesa/src/gallium/drivers/virgl/virgl_screen.c
+@@ -23,1 +23,2 @@
++#include "util/log.h"
+ #include "util/u_memory.h"
+@@ -54,2 +55,3 @@
+    { "shader_sync",     VIRGL_DEBUG_SHADER_SYNC,             "Sync after every shader link" },
++   { "nofakemsaa",      VIRGL_DEBUG_NO_FAKE_MSAA,            "Don't fake multisampling when the host has none" },
+    DEBUG_NAMED_VALUE_END
+@@ -643,2 +645,7 @@
+-   if (sample_count > 1) {
++   if (sample_count > 1 && vscreen->fake_msaa) {
++      if (sample_count > VIRGL_FAKE_MSAA_SAMPLES ||
++          format == PIPE_FORMAT_NONE ||
++          (bind & ~(PIPE_BIND_RENDER_TARGET | PIPE_BIND_DEPTH_STENCIL)))
++         return false;
++   } else if (sample_count > 1) {
+       if (!caps->v1.bset.texture_multisample)
+@@ -1045,1 +1052,7 @@
+    screen->refcnt = 1;
++   screen->fake_msaa = (!caps->v1.bset.texture_multisample ||
++                        caps->v1.max_samples <= 1) &&
++                       !(virgl_debug & VIRGL_DEBUG_NO_FAKE_MSAA);
++   if (screen->fake_msaa)
++      mesa_logi("virgl: host has no multisampling, faking %d samples",
++                VIRGL_FAKE_MSAA_SAMPLES);
+--- a/external/mesa/src/gallium/drivers/virgl/virgl_screen.h
++++ b/external/mesa/src/gallium/drivers/virgl/virgl_screen.h
+@@ -43,2 +43,4 @@
+    VIRGL_DEBUG_SHADER_SYNC          = 1 << 10,
++   VIRGL_DEBUG_NO_FAKE_MSAA         = 1 << 11,
+ };
++#define VIRGL_FAKE_MSAA_SAMPLES 4
+@@ -68,2 +70,3 @@
+    bool shader_sync;
++   bool fake_msaa;
+    int32_t tweak_gles_tf3_value;
