@@ -31,6 +31,16 @@ jobs:
           sudo docker image prune -a -f
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Install Bazelisk
+        run: |
+          curl -fsSL \
+            https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-amd64.deb \
+            -o /tmp/bazelisk.deb
+
+          sudo apt-get install -y /tmp/bazelisk.deb
+
+          bazelisk --version
+          dpkg-query -W bazelisk
         
       - name: Bazel cache
         uses: actions/cache@v4
