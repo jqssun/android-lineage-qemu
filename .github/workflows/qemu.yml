@@ -22,7 +22,7 @@ jobs:
           rm -rf build/
           ./configure --target-list=aarch64-softmmu --disable-werror --enable-slirp --enable-linux-io-uring --enable-linux-aio --enable-opengl --enable-kvm --enable-virglrenderer --extra-cflags="-O3 -march=native"
           make -j$(nproc)
-          cd ../..
+          cd ..
           zip -r qemu.zip -i qemu/
       - name: Create GitHub Release
         if: success()
