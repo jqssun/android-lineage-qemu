@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Safe optional removals. Keep x86_64 device, prebuilts, WebView and VNDK. -->
+  <remove-project name="LineageOS/android_hardware_qcom_audio" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_display" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_media" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_wlan" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_bootctrl" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_bt" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_gps" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_thermal" optional="true" />
+  <remove-project name="LineageOS/android_vendor_qcom_opensource_agm" optional="true" />
+  <remove-project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_sdm845_display" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_sdm845_gps" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_sm7250_display" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_sm7250_gps" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_sm8150_display" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom_sm8150_gps" optional="true" />
+  <remove-project name="LineageOS/android_device_qcom_sepolicy" optional="true" />
+  <remove-project name="LineageOS/android_hardware_qcom-caf_common" optional="true" />
+  <remove-project name="device/google/cuttlefish" optional="true" />
+  <remove-project name="device/google/cuttlefish_prebuilts" optional="true" />
+  <remove-project name="device/google/cuttlefish_vmm" optional="true" />
+  <remove-project name="device/google/trout" optional="true" />
+  <remove-project name="hardware/google/pixel" optional="true" />
+  <remove-project name="hardware/google/pixel-sepolicy" optional="true" />
+  <remove-project name="hardware/google/camera" optional="true" />
+  <remove-project name="device/generic/goldfish" optional="true" />
+  <remove-project name="platform/prebuilts/clang/host/darwin-x86" optional="true" />
+  <remove-project name="platform/prebuilts/go/darwin-x86" optional="true" />
+  <remove-project name="platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8" optional="true" />
+  <remove-project name="platform/prebuilts/jdk/jdk8" optional="true" />
+  <remove-project name="platform/prebuilts/abi-dumps/ndk" optional="true" />
+  <remove-project name="platform/prebuilts/abi-dumps/platform" optional="true" />
+  <remove-project name="platform/prebuilts/abi-dumps/vndk" optional="true" />
+  <remove-project name="LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" optional="true" />
+  <remove-project name="LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" optional="true" />
+  <remove-project name="LineageOS/android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" optional="true" />
+  <remove-project name="platform/test/vts" optional="true" />
+  <remove-project name="platform/test/vts-testcase/hal" optional="true" />
+  <remove-project name="LineageOS/charter" optional="true" />
+  <remove-project name="LineageOS/cm_crowdin" optional="true" />
+  <remove-project name="LineageOS/lineage_wiki" optional="true" />
+  <remove-project name="LineageOS/www" optional="true" />
+  <remove-project name="LineageOS/hudson" optional="true" />
+</manifest>
